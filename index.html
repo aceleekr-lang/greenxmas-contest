@@ -51,12 +51,33 @@ details{font-size:13px;color:var(--muted);margin:-4px 0 6px 26px}
 footer{text-align:center;color:var(--muted);font-size:14px;padding:24px 0 40px}
 footer img{width:56px;vertical-align:middle;margin-right:6px}
 .demo{background:#fff3cd;color:#7a5b00;text-align:center;font-size:13px;padding:6px}
+/* 꾸물냥 꾸벅꾸벅 */
+.kkm{position:relative;aspect-ratio:1024/1000;pointer-events:none;container-type:inline-size}
+.kkm .kin{position:absolute;inset:0;transform-origin:50% 96%}
+.kkm.sleep .kin{animation:kkmBr 3.2s ease-in-out infinite}
+.kkm .kb{position:absolute;left:6.05%;top:48.1%;width:74.61%}
+.kkm .kh{position:absolute;left:23.44%;top:4.9%;width:59.57%;transform-origin:50% 88%;transition:transform 1.3s cubic-bezier(.45,0,.6,1)}
+.kkm .kh img{display:block;width:100%}
+.kkm .kh img+img{position:absolute;left:0;top:0;opacity:0}
+.kkm[data-e="1"] .kh .e1,.kkm[data-e="2"] .kh .e2{opacity:1}
+.kkm.nod .kh{transform:translateY(7%) rotate(9deg)}
+.kkm.nod2 .kh{transform:translateY(9%) rotate(-4deg)}
+.kkm.jerk .kh{transition:transform .18s cubic-bezier(.2,1.6,.4,1)}
+.kkm .kz{position:absolute;font-family:'Jua',sans-serif;color:#fff;opacity:0;text-shadow:0 2px 6px rgba(0,0,0,.45);font-size:14cqw;font-weight:700}
+.kkm .kz:nth-of-type(1){left:76%;top:6%}.kkm .kz:nth-of-type(2){left:86%;top:-2%;font-size:10cqw}.kkm .kz:nth-of-type(3){left:93%;top:-11%;font-size:7cqw}
+.kkm.sleep .kz{animation:kkmZ 2.4s ease-in-out infinite}
+.kkm.sleep .kz:nth-of-type(2){animation-delay:.8s}.kkm.sleep .kz:nth-of-type(3){animation-delay:1.6s}
+@keyframes kkmBr{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,1.035)}}
+@keyframes kkmZ{0%{opacity:0;transform:translate(0,6px)}30%{opacity:1}100%{opacity:0;transform:translate(8px,-14px)}}
+@media (prefers-reduced-motion:reduce){.kkm .kh{transition:none}.kkm.sleep .kin,.kkm.sleep .kz{animation:none;opacity:1}}
+header .kkm{width:180px;margin:0 auto 4px}
+header .kkm .kz{color:#7a5442;text-shadow:none}
 </style>
 </head>
 <body>
 <div id="demo" class="demo" hidden>미리보기 모드 — config.js에 Supabase 주소를 넣으면 실제로 접수됩니다</div>
 <header>
-  <img src="kkm.jpg" alt="꾸물냥">
+  <div class="kkm" data-e="0" role="img" aria-label="꾸벅꾸벅 조는 꾸물냥"><div class="kin"><img class="kb" src="kkm_body.webp" alt=""><div class="kh"><img src="kkm_head_open.webp" alt=""><img class="e1" src="kkm_head_half.webp" alt=""><img class="e2" src="kkm_head_sleep.webp" alt=""></div></div><span class="kz">Z</span><span class="kz">z</span><span class="kz">z</span></div>
   <h1>꾸물냥을 그려 주세요!</h1>
   <p>선샤인 그린 크리스마스 마켓 · 꾸물냥 그림 사전공모</p>
 </header>
@@ -125,6 +146,28 @@ footer img{width:56px;vertical-align:middle;margin-right:6px}
   <img src="logo.png" alt="밀양시"> 주최·주관 밀양시<br>행사 문의 0507-1308-9392
 </footer>
 
+<script>
+/* 꾸물냥 꾸벅꾸벅: 두 번 졸다 화들짝 → 세 번째에 잠듦. loop면 잠시 뒤 깨어나 반복 */
+function kkmDoze(k,o){ o=o||{}; var T=[];
+  function at(ms,f){T.push(setTimeout(f,ms))}
+  function e(n){k.dataset.e=n}
+  function cls(a,on){k.classList.toggle(a,on)}
+  function run(){ T.forEach(clearTimeout); T=[]; cls('sleep',false); cls('nod',false); cls('nod2',false); e(0);
+    at(700,function(){e(1)}); at(820,function(){e(0)}); at(950,function(){e(1)}); at(1100,function(){e(0)});
+    at(1600,function(){e(1)}); at(1900,function(){cls('nod',true)}); at(2700,function(){e(2)});
+    at(3300,function(){cls('jerk',true);cls('nod',false);e(0)}); at(3600,function(){cls('jerk',false)});
+    at(4300,function(){e(1)}); at(4500,function(){cls('nod2',true)}); at(5300,function(){e(2)});
+    at(5900,function(){cls('jerk',true);cls('nod2',false);e(1)}); at(6200,function(){cls('jerk',false)});
+    at(6700,function(){e(2);cls('nod',true)});
+    at(7600,function(){cls('sleep',true); o.onSleep&&o.onSleep()});
+    if(o.loop) at(7600+(o.sleepMs||6000),run);
+  }
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){ e(2); cls('nod',true); cls('sleep',true); o.onSleep&&o.onSleep(); return {stop:function(){}}; }
+  run(); return {stop:function(){T.forEach(clearTimeout)}};
+}
+
+document.querySelectorAll('header .kkm').forEach(function(k){kkmDoze(k,{loop:true,sleepMs:5000})});
+</script>
 <script src="config.js"></script>
 <script type="module">
 const C = window.MG_CONFIG || {};
