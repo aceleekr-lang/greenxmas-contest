@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>관리자 · 꾸물냥 그림 사전공모</title>
+<style>
+:root{--red:#c8323c;--green:#1f6b45;--line:#e5e0d6;--muted:#777}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:#f7f4ee;color:#222}
+.top{background:var(--green);color:#fff;padding:12px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.top h1{font-size:18px;margin:0;flex:1}
+.wrap{max-width:1200px;margin:0 auto;padding:16px}
+.login{max-width:340px;margin:60px auto;background:#fff;padding:24px;border-radius:14px;border:1px solid var(--line)}
+input,select{padding:9px;border:1px solid #ccc;border-radius:8px;font-size:15px}
+.login input{width:100%;margin:6px 0}
+button{padding:9px 14px;border:0;border-radius:8px;background:var(--green);color:#fff;font-size:14px;cursor:pointer}
+button.red{background:var(--red)}button.gray{background:#888}button:disabled{opacity:.5}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px}
+.stat b{font-size:18px}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:middle}
+th{background:#efeae0;position:sticky;top:0}
+td img{width:72px;height:72px;object-fit:cover;border-radius:8px;cursor:zoom-in}
+tr.sel{background:#fff6e0}tr.hid{opacity:.45}
+.badge{display:inline-block;border-radius:99px;padding:1px 8px;font-size:12px;background:#e8f2ec;color:var(--green)}
+.badge.c{background:#fdecec;color:var(--red)}
+.dup{color:var(--red);font-size:12px}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;z-index:9}
+#zoom img{max-width:94vw;max-height:94vh}
+.note{color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<div class="top"><h1>꾸물냥 그림 사전공모 · 관리자</h1><span id="who"></span><button class="gray" id="out" hidden>로그아웃</button></div>
+
+<div class="login" id="login">
+  <h3 style="margin-top:0">관리자 로그인</h3>
+  <input id="em" type="email" placeholder="관리자 이메일">
+  <input id="pw" type="password" placeholder="비밀번호">
+  <button id="inBtn" style="width:100%;margin-top:6px">로그인</button>
+  <p class="note" id="lmsg"></p>
+</div>
+
+<div class="wrap" id="app" hidden>
+  <div class="bar">
+    <span class="stat">접수 <b id="sTotal">0</b>건</span>
+    <span class="stat">참여자 <b id="sPeople">0</b>명</span>
+    <span class="stat">어린이 <b id="sChild">0</b> · 어른 <b id="sAdult">0</b></span>
+    <span class="stat">선정 <b id="sSel">0</b>/10</span>
+    <span class="stat">발표 <b id="sPub">비공개</b></span>
+  </div>
+  <div class="bar">
+    <input id="q" placeholder="이름·연락처·제목 검색" style="min-width:220px">
+    <select id="fk"><option value="">전체</option><option value="child">어린이</option><option value="adult">어른</option><option value="sel">선정만</option><option value="hid">숨김만</option></select>
+    <button id="reload" class="gray">새로고침</button>
+    <button id="csv">명단 엑셀(CSV)</button>
+    <button id="zip">그림 일괄 다운로드(zip)</button>
+    <button id="pub" class="red">발표 공개</button>
+  </div>
+  <p class="note">선정은 최대 10명, 같은 「이름 + 휴대폰」은 1회만 선정됩니다(형제자매는 각각 가능). 발표 공개를 누르면 공모 페이지 갤러리 맨 위에 「선정」 표시가 나갑니다. 마감: 2026. 12. 16.(수) 23:59</p>
+  <div style="overflow:auto;max-height:75vh"><table>
+    <thead><tr><th>그림</th><th>접수</th><th>구분</th><th>이름 / 보호자</th><th>연락처</th><th>제목</th><th>SNS</th><th>선정</th><th>관리</th></tr></thead>
+    <tbody id="tb"></tbody>
+  </table></div>
+</div>
+<div id="zoom"><img alt=""></div>
+
+<script src="config.js"></script>
+<script type="module">
+const C = window.MG_CONFIG || {};
+const $ = id => document.getElementById(id);
+if (!C.SUPABASE_URL) { $('lmsg').textContent = 'config.js에 Supabase 주소가 없습니다.'; $('inBtn').disabled = true; await new Promise(() => {}); }
+const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2');
+const sb = createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY);
+const BUCKET = 'mg-contest';
+let rows = [], published = false;
+const esc = s => (s ?? '').toString().replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+const fmtPhone = p => p.replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3');
+const url = p => sb.storage.from(BUCKET).getPublicUrl(p).data.publicUrl;
+const kst = t => new Date(t).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+$('inBtn').onclick = async () => { $('lmsg').textContent = '';
+  const { error } = await sb.auth.signInWithPassword({ email: $('em').value.trim(), password: $('pw').value });
+  if (error) $('lmsg').textContent = '로그인 실패: ' + error.message; else start(); };
+$('pw').onkeydown = e => e.key === 'Enter' && $('inBtn').click();
+$('out').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+
+async function start() {
+  const { data: { user } } = await sb.auth.getUser(); if (!user) return;
+  $('login').hidden = true; $('app').hidden = false; $('out').hidden = false; $('who').textContent = user.email;
+  await load();
+}
+async function load() {
+  const [e, s] = await Promise.all([
+    sb.from('mg_contest_entries').select('*').order('created_at', { ascending: false }),
+    sb.from('mg_contest_settings').select('published').eq('id', 1).single() ]);
+  if (e.error) { alert('불러오기 실패: ' + e.error.message + '\n(관리자 이메일이 mg_admins에 등록돼 있는지 확인)'); return; }
+  rows = e.data; published = !!s.data?.published; render();
+}
+function render() {
+  const q = $('q').value.trim(), fk = $('fk').value;
+  const keys = new Set(rows.map(r => r.name + r.phone));
+  $('sTotal').textContent = rows.length; $('sPeople').textContent = keys.size;
+  $('sChild').textContent = rows.filter(r => r.kind === 'child').length; $('sAdult').textContent = rows.filter(r => r.kind === 'adult').length;
+  $('sSel').textContent = rows.filter(r => r.selected).length; $('sPub').textContent = published ? '공개 중' : '비공개';
+  $('pub').textContent = published ? '발표 내리기' : '발표 공개';
+  const winKeys = new Set(rows.filter(r => r.selected).map(r => r.name + r.phone));
+  const list = rows.filter(r => (!fk || (fk === 'sel' ? r.selected : fk === 'hid' ? r.hidden : r.kind === fk)) &&
+    (!q || [r.name, r.guardian_name, r.phone, r.title].join(' ').includes(q.replace(/-/g, ''))));
+  $('tb').innerHTML = list.map(r => {
+    const blocked = !r.selected && winKeys.has(r.name + r.phone);
+    return `<tr class="${r.selected ? 'sel' : ''} ${r.hidden ? 'hid' : ''}">
+    <td><img src="${esc(url(r.image_path))}" data-z="${esc(url(r.image_path))}" loading="lazy"></td>
+    <td>${kst(r.created_at)}</td>
+    <td><span class="badge ${r.kind === 'child' ? 'c' : ''}">${r.kind === 'child' ? '어린이' : '어른'}</span></td>
+    <td>${esc(r.name)}${r.guardian_name ? `<br><small>보호자 ${esc(r.guardian_name)}</small>` : ''}</td>
+    <td>${fmtPhone(r.phone)}</td>
+    <td>${esc(r.title)}</td>
+    <td><a href="${esc(r.sns_url)}" target="_blank" rel="noopener">열기</a></td>
+    <td><input type="checkbox" data-sel="${r.id}" ${r.selected ? 'checked' : ''} ${blocked ? 'disabled' : ''}>${blocked ? '<div class="dup">이미 선정된 참여자</div>' : ''}</td>
+    <td><button class="gray" data-hide="${r.id}">${r.hidden ? '보이기' : '숨기기'}</button> <button class="red" data-del="${r.id}">삭제</button></td></tr>`; }).join('');
+}
+$('q').oninput = render; $('fk').onchange = render; $('reload').onclick = load;
+$('tb').onclick = async e => { const t = e.target;
+  if (t.dataset.z) { $('zoom').querySelector('img').src = t.dataset.z; $('zoom').style.display = 'flex'; return; }
+  if (t.dataset.hide) { const r = rows.find(x => x.id === t.dataset.hide);
+    const { error } = await sb.from('mg_contest_entries').update({ hidden: !r.hidden }).eq('id', r.id); if (error) return alert(error.message); load(); }
+  if (t.dataset.del) { const r = rows.find(x => x.id === t.dataset.del);
+    if (!confirm(`「${r.name}」 접수를 삭제할까요? 그림 파일도 함께 지워지고 되돌릴 수 없습니다.`)) return;
+    const { error } = await sb.from('mg_contest_entries').delete().eq('id', r.id); if (error) return alert(error.message);
+    await sb.storage.from(BUCKET).remove([r.image_path]); load(); } };
+$('tb').onchange = async e => { const id = e.target.dataset.sel; if (!id) return;
+  const { error } = await sb.from('mg_contest_entries').update({ selected: e.target.checked }).eq('id', id);
+  if (error) { alert(/one_win|duplicate/.test(error.message) ? '같은 이름·연락처는 1회만 선정할 수 있어요.' : error.message); } load(); };
+$('zoom').onclick = () => $('zoom').style.display = 'none';
+$('pub').onclick = async () => {
+  if (!published && rows.filter(r => r.selected).length === 0) return alert('선정된 작품이 없습니다.');
+  if (!confirm(published ? '발표를 내릴까요?' : '선정 결과를 공모 페이지에 공개할까요?')) return;
+  const { error } = await sb.from('mg_contest_settings').update({ published: !published }).eq('id', 1); if (error) return alert(error.message); load(); };
+
+$('csv').onclick = () => {
+  const head = ['접수일시','구분','이름','보호자','연락처','작품 제목','SNS 주소','선정','숨김','그림 주소'];
+  const lines = [head, ...rows.map(r => [kst(r.created_at), r.kind === 'child' ? '어린이' : '어른', r.name, r.guardian_name || '', fmtPhone(r.phone),
+    r.title || '', r.sns_url, r.selected ? 'O' : '', r.hidden ? 'O' : '', url(r.image_path)])];
+  const csv = '﻿' + lines.map(l => l.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([csv], { type: 'text/csv' })), download: '꾸물냥그림공모_명단.csv' }); a.click(); };
+
+$('zip').onclick = async () => { const b = $('zip'); b.disabled = true;
+  const { default: JSZip } = await import('https://esm.sh/jszip@3');
+  const z = new JSZip(); const list = rows.filter(r => !r.hidden); let i = 0;
+  for (const r of list) { i++; b.textContent = `받는 중 ${i}/${list.length}`;
+    const blob = await (await fetch(url(r.image_path))).blob();
+    z.file(`${r.selected ? '[선정]' : ''}${String(i).padStart(3, '0')}_${r.name}_${(r.title || '꾸물냥').replace(/[\\/:*?"<>|]/g, '')}.jpg`, blob); }
+  const out = await z.generateAsync({ type: 'blob' });
+  Object.assign(document.createElement('a'), { href: URL.createObjectURL(out), download: '꾸물냥그림공모_그림.zip' }).click();
+  b.disabled = false; b.textContent = '그림 일괄 다운로드(zip)'; };
+
+start();
+</script>
+</body>
+</html>

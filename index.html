@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>꾸물냥을 그려 주세요! · 꾸물냥 그림 사전공모</title>
+<meta name="description" content="선샤인 그린 크리스마스 마켓 꾸물냥 그림 사전공모 — 2026. 12. 10.(목) ~ 12. 16.(수) 23:59">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#fbf5e8;--paper:#fffaf0;--red:#c8323c;--green:#1f6b45;--ink:#3a2f2a;--muted:#7a6a5e;--line:#e7dcc6}
+*{box-sizing:border-box}
+body{margin:0;word-break:keep-all;background:var(--cream);color:var(--ink);font-family:'Gowun Dodum',system-ui,sans-serif;line-height:1.6}
+h1,h2,h3,.jua{font-family:'Jua',sans-serif;font-weight:400}
+.wrap{max-width:560px;margin:0 auto;padding:0 18px}
+header{background:var(--paper);border-bottom:3px dashed var(--red);padding:28px 0 22px;text-align:center}
+header img{width:150px;border-radius:18px}
+header h1{color:var(--green);font-size:34px;margin:8px 0 0;text-shadow:2px 2px 0 #fff}
+header p{margin:4px 0 0;color:var(--red);font-family:'Jua';font-size:18px}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:18px;margin:16px 0}
+.card h2{margin:0 0 8px;color:var(--red);font-size:22px}
+.info{display:grid;grid-template-columns:76px 1fr;gap:6px 10px;font-size:15px}
+.info b{color:var(--green);font-weight:700}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;padding:6px 0 6px 38px;position:relative}
+.steps li:before{content:counter(s);position:absolute;left:0;top:6px;width:28px;height:28px;border-radius:50%;background:var(--green);color:#fff;font-family:'Jua';text-align:center;line-height:28px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tag{background:#fff;border:1.5px solid var(--green);color:var(--green);border-radius:99px;padding:2px 10px;font-size:14px;cursor:pointer}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font-family:'Jua';font-size:20px;background:var(--red);color:#fff;cursor:pointer}
+.btn:disabled{opacity:.5}
+.btn.sub{background:var(--green)}
+label{display:block;font-weight:700;margin:14px 0 4px}
+label small{font-weight:400;color:var(--muted)}
+input[type=text],input[type=tel],input[type=url]{width:100%;padding:12px;border:2px solid var(--line);border-radius:12px;font-size:16px;font-family:inherit;background:#fff}
+.seg{display:flex;gap:8px}.seg button{flex:1;padding:12px;border-radius:12px;border:2px solid var(--line);background:#fff;font-family:'Jua';font-size:18px;color:var(--muted);cursor:pointer}
+.seg button.on{border-color:var(--green);background:var(--green);color:#fff}
+.drop{border:2px dashed var(--green);border-radius:14px;padding:18px;text-align:center;background:#fff;cursor:pointer;color:var(--green)}
+.drop img{max-width:100%;max-height:300px;border-radius:10px;display:block;margin:0 auto}
+.chk{display:flex;gap:8px;align-items:flex-start;font-weight:400;margin:10px 0}
+.chk input{margin-top:5px;width:18px;height:18px;flex:none}
+details{font-size:13px;color:var(--muted);margin:-4px 0 6px 26px}
+.msg{padding:12px;border-radius:12px;margin:12px 0;display:none}
+.msg.err{display:block;background:#fde8e8;color:#9b1c1c}
+.msg.ok{display:block;background:#e6f4ea;color:#1e5b34}
+.gal{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.gal figure{margin:0;background:#fff;border:2px solid var(--line);border-radius:14px;overflow:hidden;position:relative}
+.gal img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.gal figcaption{padding:6px 8px;font-size:13px}
+.gal .win{position:absolute;top:6px;left:6px;background:var(--red);color:#fff;font-family:'Jua';border-radius:99px;padding:1px 10px;font-size:14px}
+.closed{background:#efe7d6;border-radius:14px;padding:16px;text-align:center;font-family:'Jua';font-size:20px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:14px;padding:24px 0 40px}
+footer img{width:56px;vertical-align:middle;margin-right:6px}
+.demo{background:#fff3cd;color:#7a5b00;text-align:center;font-size:13px;padding:6px}
+</style>
+</head>
+<body>
+<div id="demo" class="demo" hidden>미리보기 모드 — config.js에 Supabase 주소를 넣으면 실제로 접수됩니다</div>
+<header>
+  <img src="kkm.jpg" alt="꾸물냥">
+  <h1>꾸물냥을 그려 주세요!</h1>
+  <p>선샤인 그린 크리스마스 마켓 · 꾸물냥 그림 사전공모</p>
+</header>
+<main class="wrap">
+  <section class="card">
+    <h2>공모 안내</h2>
+    <div class="info">
+      <b>접수</b><span>2026. 12. 10.(목) ~ 12. 16.(수) 23:59</span>
+      <b>대상</b><span>누구나 (어린이·어른) · 여러 작품 응모 가능</span>
+      <b>발표</b><span>12. 17.(목) — 이 페이지 공지, 개별 연락</span>
+      <b>시상</b><span>10명 선정 (1인 1회 수상) · 네이버 상품권 1만 원권</span>
+      <b>전시</b><span>12. 19.(토) 행사 당일 그린도서관 「꾸물냥 그림 전시회」</span>
+    </div>
+  </section>
+  <section class="card">
+    <h2>참여 방법</h2>
+    <ol class="steps">
+      <li>먹구름 고양이 꾸물냥을 자유롭게 그려요</li>
+      <li>SNS에 아래 해시태그를 달아 <b>공개</b>로 올려요 (엄마·아빠 등 가족 계정도 OK)
+        <div class="tags" id="tags"><span class="tag">#선샤인밀양테마파크</span><span class="tag">#선샤인그린크리스마스</span><span class="tag">#밀양크리스마스</span></div>
+        <small style="color:var(--muted)">해시태그를 누르면 한 번에 복사돼요</small></li>
+      <li>이 페이지에 작품 사진 + SNS 게시물 주소를 올리면 끝!</li>
+    </ol>
+  </section>
+
+  <section class="card" id="formCard">
+    <h2>작품 접수</h2>
+    <div id="closed" class="closed" hidden>접수가 마감되었어요. 참여해 주셔서 고마워요!</div>
+    <form id="f" novalidate>
+      <label>참여 구분</label>
+      <div class="seg" id="kind"><button type="button" data-k="child" class="on">어린이</button><button type="button" data-k="adult">어른</button></div>
+      <label>그린 사람 이름</label>
+      <input type="text" id="name" maxlength="30" autocomplete="off" placeholder="예) 김꾸물">
+      <div id="gBox"><label>보호자 이름 <small>(어린이 참여 시)</small></label>
+      <input type="text" id="guardian" maxlength="30" autocomplete="off" placeholder="예) 김밀양"></div>
+      <label>휴대폰 번호 <small>(선정 연락·상품권 발송용)</small></label>
+      <input type="tel" id="phone" inputmode="numeric" maxlength="13" placeholder="010-0000-0000">
+      <label>SNS 게시물 주소 <small>(작품마다 따로)</small></label>
+      <input type="url" id="sns" placeholder="https://www.instagram.com/p/...">
+      <label>작품 제목 <small>(선택)</small></label>
+      <input type="text" id="title" maxlength="40" placeholder="예) 꿀잠 자는 꾸물냥">
+      <label>작품 사진</label>
+      <div class="drop" id="drop">📷 눌러서 그림 사진 올리기<br><small>jpg·png · 한 번에 1작품</small></div>
+      <input type="file" id="file" accept="image/*" hidden>
+      <label class="chk"><input type="checkbox" id="c1"> <span>[필수] 개인정보 수집·이용에 동의합니다</span></label>
+      <details><summary>자세히</summary>수집 항목: 이름, 보호자 이름, 휴대폰 번호, SNS 게시물 주소 · 목적: 공모 접수·선정 연락·상품권 발송 · 보유 기간: 행사 종료 후 파기 (2026. 12. 31.까지)</details>
+      <label class="chk"><input type="checkbox" id="c2"> <span>[필수] 출품작을 행사 전시·홍보에 사용하는 것에 동의합니다 (갤러리에는 이름 가운데를 가려 표시해요)</span></label>
+      <label class="chk" id="c3Box"><input type="checkbox" id="c3"> <span>[필수] 14세 미만 어린이의 보호자(법정대리인)로서 위 내용에 동의합니다</span></label>
+      <div class="msg" id="msg"></div>
+      <button class="btn" id="go" type="submit">접수하기</button>
+      <p style="font-size:13px;color:var(--muted);margin:10px 0 0">※ 직접 그린 그림만 (AI 생성 그림 제외) · SNS 게시물은 공개로 올려 주세요</p>
+    </form>
+    <div id="done" hidden>
+      <div class="msg ok" style="display:block"><b>접수 완료!</b> 고마워요. 12. 17.(목)에 이 페이지에서 결과를 알려 드릴게요.<br>접수 번호: <span id="no"></span></div>
+      <button class="btn sub" id="again" type="button">다른 작품도 접수하기</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 id="galTitle">꾸물냥 갤러리</h2>
+    <div class="gal" id="gal"></div>
+    <p id="galEmpty" style="color:var(--muted);text-align:center" hidden>첫 번째 꾸물냥을 기다리고 있어요!</p>
+  </section>
+</main>
+<footer>
+  <img src="logo.png" alt="밀양시"> 주최·주관 밀양시<br>행사 문의 0507-1308-9392
+</footer>
+
+<script src="config.js"></script>
+<script type="module">
+const C = window.MG_CONFIG || {};
+const DEMO = !C.SUPABASE_URL || !C.SUPABASE_ANON_KEY;
+let sb = null;
+if (DEMO) document.getElementById('demo').hidden = false;
+else { const m = await import('https://esm.sh/@supabase/supabase-js@2'); sb = m.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY); }
+const BUCKET = 'mg-contest';
+const DEADLINE = new Date('2026-12-16T23:59:59+09:00');
+const $ = id => document.getElementById(id);
+const demoStore = [];
+
+let kind = 'child', blob = null;
+const pub = p => DEMO ? p : sb.storage.from(BUCKET).getPublicUrl(p).data.publicUrl;
+
+// 해시태그 복사
+const TAGS = [...$('tags').children].map(t => t.textContent).join(' ');
+$('tags').onclick = async () => { try { await navigator.clipboard.writeText(TAGS); const s = $('tags').nextElementSibling;
+  s.textContent = '✔ 해시태그 3개를 복사했어요'; setTimeout(() => s.textContent = '해시태그를 누르면 한 번에 복사돼요', 1500); } catch {} };
+
+// 참여 구분
+function setKind(k) { kind = k; [...$('kind').children].forEach(b => b.classList.toggle('on', b.dataset.k === k));
+  $('gBox').hidden = $('c3Box').hidden = k !== 'child'; }
+$('kind').onclick = e => e.target.dataset.k && setKind(e.target.dataset.k);
+setKind('child');
+
+// 휴대폰 자동 하이픈
+$('phone').oninput = e => { const d = e.target.value.replace(/\D/g, '').slice(0, 11);
+  e.target.value = d.length < 4 ? d : d.length < 8 ? d.slice(0,3)+'-'+d.slice(3) : d.slice(0,3)+'-'+d.slice(3, d.length-4)+'-'+d.slice(-4); };
+
+// 사진: 긴 변 2000px JPEG로 줄여 올림
+$('drop').onclick = () => $('file').click();
+$('file').onchange = async e => { const f = e.target.files[0]; if (!f) return;
+  try { const bmp = await createImageBitmap(f, { imageOrientation: 'from-image' });
+    const s = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
+    const cv = Object.assign(document.createElement('canvas'), { width: Math.round(bmp.width*s), height: Math.round(bmp.height*s) });
+    const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0,0,cv.width,cv.height); cx.drawImage(bmp, 0, 0, cv.width, cv.height);
+    blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.85));
+    $('drop').innerHTML = `<img src="${URL.createObjectURL(blob)}" alt="미리보기"><small>다시 누르면 바꿀 수 있어요</small>`;
+  } catch { err('이 사진은 열 수 없어요. jpg 또는 png로 올려 주세요.'); } };
+
+function err(t) { const m = $('msg'); m.className = 'msg err'; m.textContent = t; m.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+
+function closedNow() { return new Date() > DEADLINE; }
+if (closedNow()) { $('f').hidden = true; $('closed').hidden = false; }
+
+$('f').onsubmit = async e => { e.preventDefault(); $('msg').className = 'msg';
+  if (closedNow()) return err('접수가 마감되었어요.');
+  const name = $('name').value.trim(), guardian = $('guardian').value.trim(), phone = $('phone').value.replace(/\D/g, ''),
+        sns = $('sns').value.trim(), title = $('title').value.trim();
+  if (!name) return err('그린 사람 이름을 적어 주세요.');
+  if (kind === 'child' && !guardian) return err('어린이는 보호자 이름을 적어 주세요.');
+  if (!/^01\d{8,9}$/.test(phone)) return err('휴대폰 번호를 확인해 주세요.');
+  if (!/^https?:\/\/\S+\.\S+/.test(sns)) return err('SNS 게시물 주소를 붙여 넣어 주세요. (https://로 시작)');
+  if (!blob) return err('작품 사진을 올려 주세요.');
+  if (!$('c1').checked || !$('c2').checked) return err('필수 동의에 체크해 주세요.');
+  if (kind === 'child' && !$('c3').checked) return err('보호자 동의에 체크해 주세요.');
+  $('go').disabled = true; $('go').textContent = '올리는 중...';
+  try {
+    const path = `entries/${crypto.randomUUID()}.jpg`; let id;
+    if (DEMO) { id = crypto.randomUUID(); demoStore.unshift({ id, masked_name: mask(name), title, image_path: URL.createObjectURL(blob), winner: false }); }
+    else {
+      const up = await sb.storage.from(BUCKET).upload(path, blob, { contentType: 'image/jpeg' }); if (up.error) throw up.error;
+      const r = await sb.rpc('mg_contest_submit', { p_kind: kind, p_name: name, p_guardian: kind === 'child' ? guardian : null, p_phone: phone,
+        p_sns: sns, p_title: title || null, p_image: path, p_privacy: true, p_display: true, p_guardian_ok: kind === 'child' });
+      if (r.error) throw r.error; id = r.data;
+    }
+    $('no').textContent = String(id).slice(0, 8).toUpperCase();
+    $('f').hidden = true; $('done').hidden = false; loadGallery();
+  } catch (x) { err('접수 중 문제가 생겼어요. 잠시 후 다시 시도해 주세요. (' + (x.message || x) + ')'); }
+  finally { $('go').disabled = false; $('go').textContent = '접수하기'; } };
+
+$('again').onclick = () => { ['sns','title'].forEach(i => $(i).value = ''); blob = null; $('file').value = '';
+  $('drop').innerHTML = '📷 눌러서 그림 사진 올리기<br><small>jpg·png · 한 번에 1작품</small>'; $('done').hidden = true; $('f').hidden = false;
+  $('sns').focus(); };
+
+function mask(n) { return n.length <= 1 ? n : n.length === 2 ? n[0] + '*' : n[0] + '*'.repeat(n.length - 2) + n.slice(-1); }
+const esc = s => (s || '').replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+
+async function loadGallery() {
+  let rows = DEMO ? demoStore : ((await sb.rpc('mg_contest_gallery')).data || []);
+  const wins = rows.filter(r => r.winner).length;
+  $('galTitle').textContent = wins ? '🎉 선정작 발표 & 꾸물냥 갤러리' : '꾸물냥 갤러리';
+  $('galEmpty').hidden = rows.length > 0;
+  $('gal').innerHTML = rows.map(r => `<figure>${r.winner ? '<span class="win">선정</span>' : ''}<img loading="lazy" src="${esc(pub(r.image_path))}" alt="${esc(r.title || '꾸물냥 그림')}"><figcaption>${esc(r.title || '꾸물냥')} · ${esc(r.masked_name)}</figcaption></figure>`).join('');
+}
+loadGallery();
+</script>
+</body>
+</html>
