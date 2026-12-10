@@ -85,7 +85,7 @@ const kst = t => new Date(t).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', m
 $('inBtn').onclick = async () => { $('lmsg').textContent = '';
   const { error } = await sb.auth.signInWithPassword({ email: (v => v.includes('@') ? v : v + '@greenxmas.admin')($('em').value.trim().toLowerCase()), password: $('pw').value });
   if (error) $('lmsg').textContent = '로그인 실패: ' + error.message; else start(); };
-$('pw').onkeydown = e => e.key === 'Enter' && $('inBtn').click();
+$('pw').onkeydown = e => { if (e.key === 'Enter') $('inBtn').click(); };
 $('pwShow').onchange = e => { $('pw').type = e.target.checked ? 'text' : 'password'; };
 $('out').onclick = async () => { await sb.auth.signOut(); location.reload(); };
 
